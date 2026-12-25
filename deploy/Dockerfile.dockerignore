@@ -7,9 +7,11 @@ web/dist
 static/secure
 docs
 deploy/data
-**/.env
-**/.env.*
-**/.*.env
+.env
+.env.*
+.*.env
+!web/.env
+!web/.env.*
 **/*.db
 **/*.db-*
 **/*.log
