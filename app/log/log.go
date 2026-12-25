@@ -76,6 +76,9 @@ func Error(args ...interface{}) {
 }
 
 func Warn(args ...interface{}) {
+	if be == nil {
+		return
+	}
 	be.Warnln(args...)
 }
 

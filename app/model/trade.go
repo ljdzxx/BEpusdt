@@ -47,14 +47,8 @@ func StartBuildOrder(p OrderParams) (Order, error) {
 	var order Order
 
 	if p.Address != "" {
-		if !utils.IsValidTronAddress(p.Address) &&
-			!utils.IsValidEvmAddress(p.Address) &&
-			!utils.IsValidSolanaAddress(p.Address) &&
-			!utils.IsValidAptosAddress(p.Address) &&
-			!utils.IsValidTonAddress(p.Address) {
-
-			return order, fmt.Errorf("钱包地址格式错误：%s", p.Address)
-		}
+		log.Warn(fmt.Sprintf("已忽略外部传入的指定收款地址(order_id=%s, api_type=%s, trade_type=%s, ignored_address=%s)，强制使用内置钱包池", p.OrderId, p.ApiType, p.TradeType, p.Address))
+		p.Address = ""
 	}
 	if _, ok := registry[p.TradeType]; !ok {
 		return order, fmt.Errorf("不支持的交易类型：%s", p.TradeType)
@@ -151,15 +145,11 @@ func BuildTrade(p OrderParams) (Trade, error) {
 		return Trade{}, fmt.Errorf("%s %s 汇率异常", crypto, p.Fiat)
 	}
 
-	var wallets = GetAvailableWallets(p.TradeType)
-	if p.Address != "" { // 指定地址
-		w, err := NewWallet(p.Address, p.TradeType)
-		if err != nil {
-			return Trade{}, err
-		}
-
-		wallets = []Wallet{w}
+	if p.Address != "" {
+		log.Warn(fmt.Sprintf("BuildTrade: 已忽略外部指定收款地址(order_id=%s, ignored_address=%s)，强制使用内置钱包池", p.OrderId, p.Address))
+		p.Address = ""
 	}
+	var wallets = GetAvailableWallets(p.TradeType)
 
 	if len(wallets) == 0 {
 		return Trade{}, fmt.Errorf("%s 未检测到可用钱包地址", p.TradeType)
